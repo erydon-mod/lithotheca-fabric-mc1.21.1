@@ -134,7 +134,7 @@ public final class RackInventory {
             ItemStack existing = stack(inventory, slot);
             if (existing.isEmpty() && empty < 0) {
                 empty = slot;
-            } else if (!existing.isEmpty() && ItemStack.canCombine(existing, picked)) {
+            } else if (!existing.isEmpty() && ItemStack.areItemsAndComponentsEqual(existing, picked)) {
                 select(inventory, slot);
                 return -1;
             }
@@ -205,10 +205,10 @@ public final class RackInventory {
         }
     }
 
-    public NbtCompound writeNbt() {
+    public NbtCompound writeNbt(net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
         NbtCompound data = new NbtCompound();
         data.putInt("Capacity", capacity);
-        if (!pickerCursor.isEmpty()) data.put("PickerCursor", pickerCursor.writeNbt(new NbtCompound()));
+        if (!pickerCursor.isEmpty()) data.put("PickerCursor", pickerCursor.encode(registries));
         if (hasActiveExtra()) {
             data.putInt("ActiveExtra", activeExtra);
         }
@@ -217,7 +217,7 @@ public final class RackInventory {
         for (int slot = 0; slot < capacity; slot++) {
             ItemStack stack = extra.get(slot);
             if (!stack.isEmpty()) {
-                NbtCompound entry = stack.writeNbt(new NbtCompound());
+                NbtCompound entry = (NbtCompound) stack.encode(registries);
                 entry.putInt("Slot", slot);
                 entries.add(entry);
             }
@@ -226,10 +226,10 @@ public final class RackInventory {
         return data;
     }
 
-    public void readNbt(NbtCompound data) {
+    public void readNbt(NbtCompound data, net.minecraft.registry.RegistryWrapper.WrapperLookup registries) {
         extra.clear();
         pickerCursor = data.contains("PickerCursor", NbtElement.COMPOUND_TYPE)
-            ? ItemStack.fromNbt(data.getCompound("PickerCursor")) : ItemStack.EMPTY;
+            ? ItemStack.fromNbtOrEmpty(registries, data.getCompound("PickerCursor")) : ItemStack.EMPTY;
         int savedCapacity = data.contains("Capacity", NbtElement.NUMBER_TYPE)
                 ? data.getInt("Capacity") : DEFAULT_EXTRA_SLOTS;
         capacity = Math.max(0, Math.min(MAX_EXTRA_SLOTS, savedCapacity));
@@ -239,7 +239,7 @@ public final class RackInventory {
             NbtCompound entry = entries.getCompound(i);
             int slot = entry.getInt("Slot");
             if (entry.contains("Slot", NbtElement.NUMBER_TYPE) && slot >= 0 && slot < capacity) {
-                extra.set(slot, ItemStack.fromNbt(entry));
+                extra.set(slot, ItemStack.fromNbtOrEmpty(registries, entry));
             }
         }
 

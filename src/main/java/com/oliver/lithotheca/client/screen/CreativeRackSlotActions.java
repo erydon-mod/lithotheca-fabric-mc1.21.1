@@ -97,7 +97,7 @@ public final class CreativeRackSlotActions {
         if (cursor.isEmpty() || cursor.getCount() >= cursor.getMaxCount()) return false;
         for (int index = 0; index < ClientRack.capacity(); index++) {
             ItemStack stack = ClientRack.stack(ClientRack.NATIVE_SLOTS + index);
-            if (!stack.isEmpty() && ItemStack.canCombine(cursor, stack)) return true;
+            if (!stack.isEmpty() && ItemStack.areItemsAndComponentsEqual(cursor, stack)) return true;
         }
         return false;
     }

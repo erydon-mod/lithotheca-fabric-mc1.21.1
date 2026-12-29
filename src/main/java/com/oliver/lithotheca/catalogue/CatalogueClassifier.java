@@ -1,6 +1,6 @@
 package com.oliver.lithotheca.catalogue;
 
-import net.minecraft.block.AbstractGlassBlock;
+import net.minecraft.block.TransparentBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
@@ -133,7 +133,7 @@ final class CatalogueClassifier {
         if (block instanceof TrapdoorBlock) return "Trapdoor";
         if (block instanceof DoorBlock) return "Door";
         if (block instanceof PaneBlock) return "Pane";
-        if (block.getClass() == Block.class || block instanceof AbstractGlassBlock) return "Block";
+        if (block.getClass() == Block.class || block instanceof TransparentBlock) return "Block";
         return UNKNOWN;
     }
 

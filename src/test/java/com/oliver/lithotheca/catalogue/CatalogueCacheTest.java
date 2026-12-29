@@ -65,6 +65,6 @@ class CatalogueCacheTest {
     }
 
     private static BlockCatalogue.Seed seed(String namespace, String path, String shape) {
-        return new BlockCatalogue.Seed(new Identifier(namespace, path), shape, path, List.of());
+        return new BlockCatalogue.Seed(Identifier.of(namespace, path), shape, path, List.of());
     }
 }

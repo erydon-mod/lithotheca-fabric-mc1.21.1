@@ -39,7 +39,7 @@ class BotanikosCatalogueTest {
     @Test
     void aDirtTagCannotReplaceTheSpeciesOfAnAuthoredLawn() {
         for (String path : List.of("mowed_lawn", "mowed_lawn_layer")) {
-            var id = new Identifier("botanikos", path);
+            var id = Identifier.of("botanikos", path);
             var facts = CatalogueClassifier.classify(id, "Unclassified", List.of());
             var lawn = CatalogueClassifier.entry(id, facts, List.of("minecraft:dirt"), "Lawn");
             assertEquals("Grass", lawn.material());
@@ -53,7 +53,7 @@ class BotanikosCatalogueTest {
 
     @Test
     void speciesCanBeOverriddenByAnInstalledProfile() {
-        var id = new Identifier("botanikos", "box_edging");
+        var id = Identifier.of("botanikos", "box_edging");
         var facts = CatalogueClassifier.classify(id, CatalogueClassifier.UNKNOWN, List.of());
         var override = new CatalogueProfile.Entry("Ornamental", "Buxus", null, null, List.of("knot garden"));
         var plant = CatalogueClassifier.entry(id, facts, List.of("botanikos:hedges"), "Boxwood Hedge", "", override, true);
@@ -65,14 +65,14 @@ class BotanikosCatalogueTest {
 
     @Test
     void olderSizeModelsAndOtherModsDoNotBecomeCanonicalBotanikosPlants() {
-        assertFalse(BotanikosCatalogue.isGardenPlant(new Identifier("another_mod", "box_edging")));
-        assertFalse(BotanikosCatalogue.isGardenPlant(new Identifier("botanikos", "topiary_ball_yew_large")));
+        assertFalse(BotanikosCatalogue.isGardenPlant(Identifier.of("another_mod", "box_edging")));
+        assertFalse(BotanikosCatalogue.isGardenPlant(Identifier.of("botanikos", "topiary_ball_yew_large")));
         assertTrue(entry("future_stone_wall").inferred());
         assertEquals("Wall", entry("future_stone_wall").shape());
     }
 
     private static CatalogueEntry entry(String path) {
-        var id = new Identifier("botanikos", path);
+        var id = Identifier.of("botanikos", path);
         var facts = CatalogueClassifier.classify(id, CatalogueClassifier.UNKNOWN, List.of());
         return CatalogueClassifier.entry(id, facts, List.of(), path);
     }

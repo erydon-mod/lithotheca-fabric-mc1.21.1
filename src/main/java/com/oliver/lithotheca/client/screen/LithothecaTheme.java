@@ -20,13 +20,13 @@ final class LithothecaTheme {
     static final int DROPDOWN_SCROLLBAR_WIDTH = 8;
     private static final int LIGHT_BRONZE = 0xffe1c995;
 
-    private static final Identifier CINZEL = new Identifier("erydon", "cinzel");
-    private static final Identifier CINZEL_RESOURCE = new Identifier("erydon", "font/cinzel.json");
-    private static final Identifier MARBLE = new Identifier("erydon", "textures/gui/glacium_config_background.png");
-    private static final Identifier NERIUM = new Identifier("erydon", "textures/gui/nerium_control_background.png");
-    private static final Identifier PORTORIUM = new Identifier("erydon", "textures/gui/portorium_control_background.png");
-    private static final Identifier PORTORIUM_FRAME = new Identifier("erydon", "textures/gui/portorium_control_frame.png");
-    private static final Identifier SLIDER_HANDLE = new Identifier("erydon", "textures/gui/slider_handle_slim.png");
+    private static final Identifier CINZEL = Identifier.of("erydon", "cinzel");
+    private static final Identifier CINZEL_RESOURCE = Identifier.of("erydon", "font/cinzel.json");
+    private static final Identifier MARBLE = Identifier.of("erydon", "textures/gui/glacium_config_background.png");
+    private static final Identifier NERIUM = Identifier.of("erydon", "textures/gui/nerium_control_background.png");
+    private static final Identifier PORTORIUM = Identifier.of("erydon", "textures/gui/portorium_control_background.png");
+    private static final Identifier PORTORIUM_FRAME = Identifier.of("erydon", "textures/gui/portorium_control_frame.png");
+    private static final Identifier SLIDER_HANDLE = Identifier.of("erydon", "textures/gui/slider_handle_slim.png");
 
     private final boolean marble;
     private final boolean cinzel;
@@ -254,7 +254,7 @@ final class LithothecaTheme {
         }
 
         @Override
-        protected void renderButton(DrawContext draw, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(DrawContext draw, int mouseX, int mouseY, float delta) {
             control(draw, getX(), getY(), width, height, hovered || isFocused(), selected, active || selected);
             int labelWidth = dropdown ? width - 14 : width;
             Text label = fit(renderer, branded(getMessage()), labelWidth - 10);

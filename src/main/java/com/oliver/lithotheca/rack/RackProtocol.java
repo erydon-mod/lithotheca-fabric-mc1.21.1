@@ -27,6 +27,6 @@ public final class RackProtocol {
     }
 
     private static Identifier channel(String name) {
-        return new Identifier("lithotheca", "rack/" + name);
+        return Identifier.of("lithotheca", "rack/" + name);
     }
 }

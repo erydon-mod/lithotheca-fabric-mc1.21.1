@@ -15,13 +15,13 @@ class ConquestClassifierTest {
         assertEquals("Arch", classify("black_concrete_two_meter_arch_half").shape());
         assertEquals("Frieze", classify("gray_gothic_arch_frieze").shape());
         assertEquals("Branch", classify("diagonal_acacia_branch_45_corner").shape());
-        assertEquals("Block", CatalogueClassifier.classify(new Identifier("conquest:black_baroque_wall"),
+        assertEquals("Block", CatalogueClassifier.classify(Identifier.of("conquest:black_baroque_wall"),
                 "Block", List.of()).shape());
     }
 
     @Test
     void respectsIdMaterialsAndFinishesOverGenericTags() {
-        Identifier id = new Identifier("conquest:dark_limestone_ashlar_slab");
+        Identifier id = Identifier.of("conquest:dark_limestone_ashlar_slab");
         CatalogueEntry entry = CatalogueClassifier.entry(id, classify(id.getPath()),
                 List.of("c:wood", "minecraft:stairs", "style:gothic"), "Dark Limestone Ashlar Slab");
         assertEquals("Limestone", entry.material());
@@ -76,6 +76,6 @@ class ConquestClassifierTest {
     }
 
     private static CatalogueClassifier.Facts classify(String path) {
-        return CatalogueClassifier.classify(new Identifier("conquest", path), CatalogueClassifier.UNKNOWN, List.of());
+        return CatalogueClassifier.classify(Identifier.of("conquest", path), CatalogueClassifier.UNKNOWN, List.of());
     }
 }

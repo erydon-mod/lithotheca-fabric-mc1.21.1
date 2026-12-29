@@ -87,7 +87,7 @@ class DesignPartsTest {
     }
 
     private static CatalogueEntry entry(String value) {
-        Identifier id = new Identifier(value);
+        Identifier id = Identifier.of(value);
         var facts = CatalogueClassifier.classify(id, CatalogueClassifier.UNKNOWN, List.of());
         return CatalogueClassifier.entry(id, facts, List.of(), id.getPath().replace('_', ' '));
     }

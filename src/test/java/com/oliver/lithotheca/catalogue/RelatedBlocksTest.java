@@ -94,7 +94,7 @@ class RelatedBlocksTest {
     }
 
     private static CatalogueEntry entry(String id, String shape, String name, List<String> tags) {
-        Identifier identifier = new Identifier(id);
+        Identifier identifier = Identifier.of(id);
         return CatalogueClassifier.entry(identifier, CatalogueClassifier.classify(identifier, shape, List.of()), tags, name);
     }
 }

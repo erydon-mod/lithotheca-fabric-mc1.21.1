@@ -74,7 +74,7 @@ public final class LithothecaCreativeToolbar {
         ButtonWidget logo = new ButtonWidget(left, logoTop(layout()), BUTTON_WIDTH, BUTTON_HEIGHT, message,
             button -> client.setScreen(new LithothecaScreen(screen)), text -> text.get()) {
             @Override
-            protected void renderButton(DrawContext draw, int mouseX, int mouseY, float delta) {
+            protected void renderWidget(DrawContext draw, int mouseX, int mouseY, float delta) {
                 int center = getX() + width / 2;
                 if (theme.drawPlaque(draw, center, getY(), width, height)) {
                     if (hovered || isFocused()) {

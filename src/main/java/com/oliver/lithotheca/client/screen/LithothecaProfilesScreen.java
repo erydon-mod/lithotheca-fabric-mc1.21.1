@@ -90,7 +90,7 @@ final class LithothecaProfilesScreen extends Screen {
         code.setMaxLength(48);
         code.setPlaceholder(tr("code"));
         code.setTooltip(Tooltip.of(tr("hint.code")));
-        code.setTooltipDelay(500);
+        code.setTooltipDelay(java.time.Duration.ofMillis(500));
         code.setText(previousCode);
         useCode = action(right, 109, innerWidth - half - 6, "use_code", this::applyCode);
         code.setChangedListener(value -> updateControls());
@@ -189,8 +189,8 @@ final class LithothecaProfilesScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double amount) {
-        if (!sourcesOpen()) return super.mouseScrolled(x, y, amount);
+    public boolean mouseScrolled(double x, double y, double horizontal, double amount) {
+        if (!sourcesOpen()) return super.mouseScrolled(x, y, horizontal, amount);
         if (amount != 0) scrollSources(sourceFirst + (amount > 0 ? -1 : 1));
         return true;
     }

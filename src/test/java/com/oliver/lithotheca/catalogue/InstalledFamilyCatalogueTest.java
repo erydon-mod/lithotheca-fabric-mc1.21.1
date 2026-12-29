@@ -73,7 +73,7 @@ class InstalledFamilyCatalogueTest {
                 Path relative = itemModels.relativize(model);
                 String filename = relative.toString();
                 String path = filename.substring(0, filename.length() - ".json".length());
-                Identifier id = new Identifier(source, path);
+                Identifier id = Identifier.of(source, path);
                 boolean block = Files.isRegularFile(assets.resolve("blockstates").resolve(relative));
                 if (!block && !CatalogueItems.isOlympianSelector(id)) continue;
                 String hint = panes.contains(id.toString()) ? "Pane" : CatalogueClassifier.UNKNOWN;
@@ -127,7 +127,7 @@ class InstalledFamilyCatalogueTest {
     }
 
     private static List<CatalogueEntry> textures(String targetId) {
-        CatalogueEntry reference = catalogue.get(new Identifier(targetId));
+        CatalogueEntry reference = catalogue.get(Identifier.of(targetId));
         assertNotNull(reference);
         FamilyTextureMatch match = FamilyTextureMatch.forEntry(reference);
         assertNotNull(match);
@@ -146,17 +146,17 @@ class InstalledFamilyCatalogueTest {
         var shafts = List.of("column_circular", "column_circular_double", "column_square", "column_gothic");
         for (String finish : List.of("glacium_", "portorium_aged_")) {
             var columnIds = new ArrayList<Identifier>();
-            for (var form : shafts) columnIds.add(new Identifier("erydon", finish + form));
-            var pilaster = new Identifier("erydon", finish + "column_circular_pilaster");
+            for (var form : shafts) columnIds.add(Identifier.of("erydon", finish + form));
+            var pilaster = Identifier.of("erydon", finish + "column_circular_pilaster");
             if (catalogue.containsKey(pilaster)) columnIds.add(pilaster);
-            if (installedEntasis) columnIds.add(new Identifier("daedalon", finish + "entasis_column"));
-            var capitalIds = CAPITALS.stream().map(form -> new Identifier("daedalon", finish + form)).toList();
+            if (installedEntasis) columnIds.add(Identifier.of("daedalon", finish + "entasis_column"));
+            var capitalIds = CAPITALS.stream().map(form -> Identifier.of("daedalon", finish + form)).toList();
             for (Identifier column : columnIds) {
                 var rows = shapes(column);
                 assertEquals(column, rows.get(0));
                 assertEquals(Set.copyOf(capitalIds), Set.copyOf(rows.subList(1, 7)), column.toString());
                 if (column.getPath().endsWith("_gothic")) {
-                    assertEquals(new Identifier("daedalon", finish + "gothic_capital"), rows.get(1));
+                    assertEquals(Identifier.of("daedalon", finish + "gothic_capital"), rows.get(1));
                 }
             }
             for (Identifier capital : capitalIds) {
@@ -164,7 +164,7 @@ class InstalledFamilyCatalogueTest {
                 assertEquals(capital, rows.get(0));
                 assertEquals(Set.copyOf(columnIds), Set.copyOf(rows.subList(1, 1 + columnIds.size())), capital.toString());
                 if (capital.getPath().endsWith("_gothic_capital")) {
-                    assertEquals(new Identifier("erydon", finish + "column_gothic"), rows.get(1));
+                    assertEquals(Identifier.of("erydon", finish + "column_gothic"), rows.get(1));
                 }
             }
         }
@@ -180,7 +180,7 @@ class InstalledFamilyCatalogueTest {
             assertEquals("Column", shaft.shape(), shaft.id()::toString);
             assertTrue(shaft.searchText().contains("reeded"), shaft.id()::toString);
             String prefix = shaft.id().getPath().replace("entasis_column", "");
-            var capitals = CAPITALS.stream().map(form -> new Identifier("daedalon", prefix + form)).toList();
+            var capitals = CAPITALS.stream().map(form -> Identifier.of("daedalon", prefix + form)).toList();
             var shapeRows = shapes(shaft.id());
             assertEquals(shaft.id(), shapeRows.get(0));
             assertEquals(Set.copyOf(capitals), Set.copyOf(shapeRows.subList(1, 7)), shaft.id()::toString);
@@ -202,8 +202,8 @@ class InstalledFamilyCatalogueTest {
 
     @Test
     void fountainSupportsAndCopingFinialsStayAheadOfUnrelatedDecorations() {
-        var basin = new Identifier("daedalon:glacium_gothic_fountain_basin");
-        var plinth = new Identifier("daedalon:glacium_kion_plinth");
+        var basin = Identifier.of("daedalon:glacium_gothic_fountain_basin");
+        var plinth = Identifier.of("daedalon:glacium_kion_plinth");
         var plinths = List.of("astragalos_plinth", "bathron_plinth", "kion_plinth", "stephanos_plinth", "triphyllon_plinth");
         var basins = List.of("gothic_fountain_basin", "georgian_fountain_basin", "greek_fountain_basin");
         var basinRows = shapes(basin);
@@ -215,15 +215,15 @@ class InstalledFamilyCatalogueTest {
         for (String part : basins) {
             assertBefore(plinthRows, "daedalon:glacium_" + part, "daedalon:glacium_louterion_basin");
         }
-        var copingRows = shapes(new Identifier("erydon:glacium_coping_georgian_grand"));
+        var copingRows = shapes(Identifier.of("erydon:glacium_coping_georgian_grand"));
         for (String finial : List.of("balanos", "kynara", "phlox", "sphaira", "strobilos")) {
             assertBefore(copingRows, "daedalon:glacium_" + finial + "_finial", "daedalon:glacium_georgian_corbel");
         }
     }
 
     private static void assertBefore(List<Identifier> ids, String closer, String farther) {
-        int first = ids.indexOf(new Identifier(closer));
-        int second = ids.indexOf(new Identifier(farther));
+        int first = ids.indexOf(Identifier.of(closer));
+        int second = ids.indexOf(Identifier.of(farther));
         assertTrue(first >= 0 && second > first, () -> closer + " at " + first + ", " + farther + " at " + second);
     }
 
@@ -252,7 +252,7 @@ class InstalledFamilyCatalogueTest {
         var glacium = plinths.stream().filter(e -> e.material().equals("Glacium") && e.searchText().contains("fountain")).toList();
         assertEquals(10, glacium.size());
         assertEquals(5, glacium.stream().filter(e -> e.texture().equals("Aged")).count());
-        assertFalse(catalogue.get(new Identifier("erydon:glacium_ektabron")).searchText().contains("fountain"));
+        assertFalse(catalogue.get(Identifier.of("erydon:glacium_ektabron")).searchText().contains("fountain"));
     }
 
     @Test
@@ -261,8 +261,8 @@ class InstalledFamilyCatalogueTest {
                 .filter(e -> e.searchText().contains("glacium") && e.searchText().contains("plinth")).toList());
         Set<Identifier> expected = new HashSet<>();
         for (String shape : List.of("gothic", "georgian", "greek")) {
-            expected.add(new Identifier("daedalon", "glacium_" + shape + "_fountain_basin"));
-            expected.add(new Identifier("daedalon", "glacium_aged_" + shape + "_fountain_basin"));
+            expected.add(Identifier.of("daedalon", "glacium_" + shape + "_fountain_basin"));
+            expected.add(Identifier.of("daedalon", "glacium_aged_" + shape + "_fountain_basin"));
         }
         Set<Identifier> matchingBasins = results.stream().filter(e -> e.shape().equals("Basin"))
                 .map(CatalogueEntry::id).collect(Collectors.toSet());

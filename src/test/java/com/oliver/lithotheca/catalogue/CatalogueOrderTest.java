@@ -90,8 +90,8 @@ class CatalogueOrderTest {
 
     @Test
     void actualSurfaceFinishBeatsTheGenericFamilySearchVocabulary() {
-        Identifier glacium = new Identifier("erydon:glacium_block");
-        Identifier aganite = new Identifier("erydon:aganite_block");
+        Identifier glacium = Identifier.of("erydon:glacium_block");
+        Identifier aganite = Identifier.of("erydon:aganite_block");
         CatalogueEntry polished = CatalogueClassifier.entry(glacium, CatalogueClassifier.classify(glacium, "Block", List.of()),
                 List.of(), "Glacium Block", "polished");
         CatalogueEntry honed = CatalogueClassifier.entry(aganite, CatalogueClassifier.classify(aganite, "Block", List.of()),
@@ -158,7 +158,7 @@ class CatalogueOrderTest {
     }
 
     private static CatalogueEntry entry(String idText, String name, String... vocabulary) {
-        Identifier id = new Identifier(idText);
+        Identifier id = Identifier.of(idText);
         String hint = id.getNamespace().equals("conquest") ? "Block" : CatalogueClassifier.UNKNOWN;
         var facts = CatalogueClassifier.classify(id, hint, List.of(vocabulary));
         return CatalogueClassifier.entry(id, facts, List.of(), name);

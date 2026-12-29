@@ -49,7 +49,7 @@ class InstalledBotanikosColourTest {
     }
 
     private static void contains(FileSystem assets, String plant, String texture, int tint, BlockColour colour) throws IOException {
-        var id = new Identifier("botanikos", plant);
+        var id = Identifier.of("botanikos", plant);
         assertTrue(BotanikosCatalogue.isGardenPlant(id), id::toString);
         var path = assets.getPath("/assets/botanikos/textures/block/" + texture + ".png");
         try (var input = Files.newInputStream(path); var image = NativeImage.read(input)) {

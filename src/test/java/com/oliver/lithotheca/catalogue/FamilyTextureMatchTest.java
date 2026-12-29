@@ -58,7 +58,7 @@ class FamilyTextureMatchTest {
     }
 
     private static CatalogueEntry entry(String id) {
-        var item = new Identifier(id);
+        var item = Identifier.of(id);
         var facts = CatalogueClassifier.classify(item, CatalogueClassifier.UNKNOWN, List.of());
         return CatalogueClassifier.entry(item, facts, List.of(), item.getPath().replace('_', ' '));
     }

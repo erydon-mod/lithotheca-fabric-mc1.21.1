@@ -31,13 +31,13 @@ public abstract class LithothecaPlayerDataMixin implements RackInventory.Holder 
 
     @Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
     private void lithotheca$readRack(NbtCompound nbt, CallbackInfo ci) {
-        lithotheca$rack.readNbt(nbt.getCompound(LITHOTHECA_RACK_KEY));
+        lithotheca$rack.readNbt(nbt.getCompound(LITHOTHECA_RACK_KEY), ((ServerPlayerEntity) (Object) this).getRegistryManager());
         RackNetworking.normalize((ServerPlayerEntity) (Object) this);
     }
 
     @Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
     private void lithotheca$writeRack(NbtCompound nbt, CallbackInfo ci) {
-        nbt.put(LITHOTHECA_RACK_KEY, lithotheca$rack.writeNbt());
+        nbt.put(LITHOTHECA_RACK_KEY, lithotheca$rack.writeNbt(((ServerPlayerEntity) (Object) this).getRegistryManager()));
     }
 
     @Inject(method = "onDeath", at = @At("HEAD"))

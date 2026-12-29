@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OlympianCatalogueTest {
-    private static final Identifier MEDALLION = new Identifier("daedalon:glacium_aged_olympian_god_statue");
+    private static final Identifier MEDALLION = Identifier.of("daedalon:glacium_aged_olympian_god_statue");
 
     @BeforeAll
     static void bootstrapMinecraft() {
@@ -32,9 +32,9 @@ class OlympianCatalogueTest {
         assertEquals("Medallion", entry.shape());
         assertTrue(entry.searchText().contains("medallion"));
         assertTrue(entry.searchText().contains("swap"));
-        assertEquals("Statue", entry(new Identifier("daedalon:glacium_aged_zeus_statue"), "Zeus").shape());
+        assertEquals("Statue", entry(Identifier.of("daedalon:glacium_aged_zeus_statue"), "Zeus").shape());
         for (String metal : List.of("bronze", "silver")) {
-            var metalSelector = entry(new Identifier("daedalon", metal + "_olympian_god_statue"), "");
+            var metalSelector = entry(Identifier.of("daedalon", metal + "_olympian_god_statue"), "");
             assertEquals("Medallion", metalSelector.shape());
             assertEquals(metal, metalSelector.texture().toLowerCase(java.util.Locale.ROOT));
             assertEquals(metalSelector.texture(), metalSelector.material());
@@ -43,30 +43,30 @@ class OlympianCatalogueTest {
 
     @Test
     void matchingMedallionLeadsOtherStatuesOfTheSameFinish() {
-        CatalogueEntry target = entry(new Identifier("daedalon:glacium_aged_zeus_statue"), "Glacium Aged Zeus Statue");
+        CatalogueEntry target = entry(Identifier.of("daedalon:glacium_aged_zeus_statue"), "Glacium Aged Zeus Statue");
         CatalogueEntry medallion = entry(MEDALLION, "Glacium Aged Olympian God Statue");
-        CatalogueEntry poseidon = entry(new Identifier("daedalon:glacium_aged_poseidon_statue"), "Glacium Aged Poseidon Statue");
+        CatalogueEntry poseidon = entry(Identifier.of("daedalon:glacium_aged_poseidon_statue"), "Glacium Aged Poseidon Statue");
         for (boolean textures : List.of(false, true)) {
             List<CatalogueEntry> entries = new ArrayList<>(List.of(poseidon, medallion, target));
             CatalogueOrder.sort(entries, target, "", FamilyMatchOrder.scorer(target, textures));
             assertEquals(List.of(target, medallion, poseidon), entries);
         }
 
-        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, new Identifier("daedalon:glacium_zeus_statue")));
-        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, new Identifier("daedalon:aganite_aged_zeus_statue")));
-        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, new Identifier("daedalon:glacium_aged_spartan_statue")));
-        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, new Identifier("other:glacium_aged_zeus_statue")));
-        assertTrue(CatalogueItems.isOlympianSelectorFor(new Identifier("daedalon:bronze_olympian_god_statue"),
-                new Identifier("daedalon:bronze_hera_statue")));
+        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, Identifier.of("daedalon:glacium_zeus_statue")));
+        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, Identifier.of("daedalon:aganite_aged_zeus_statue")));
+        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, Identifier.of("daedalon:glacium_aged_spartan_statue")));
+        assertFalse(CatalogueItems.isOlympianSelectorFor(MEDALLION, Identifier.of("other:glacium_aged_zeus_statue")));
+        assertTrue(CatalogueItems.isOlympianSelectorFor(Identifier.of("daedalon:bronze_olympian_god_statue"),
+                Identifier.of("daedalon:bronze_hera_statue")));
     }
 
     @Test
     void missingOrUnrelatedItemsDoNotBecomeSelectors() {
-        assertTrue(CatalogueItems.includes(Items.STONE, new Identifier("minecraft:stone")));
-        assertFalse(CatalogueItems.includes(Items.STICK, new Identifier("minecraft:stick")));
+        assertTrue(CatalogueItems.includes(Items.STONE, Identifier.of("minecraft:stone")));
+        assertFalse(CatalogueItems.includes(Items.STICK, Identifier.of("minecraft:stick")));
         assertFalse(CatalogueItems.includes(Items.STICK, MEDALLION));
         assertFalse(CatalogueItems.includes(Items.AIR, MEDALLION));
-        assertFalse(CatalogueItems.isOlympianSelector(new Identifier("other:glacium_olympian_god_statue")));
+        assertFalse(CatalogueItems.isOlympianSelector(Identifier.of("other:glacium_olympian_god_statue")));
     }
 
     private static CatalogueEntry entry(Identifier id, String name) {

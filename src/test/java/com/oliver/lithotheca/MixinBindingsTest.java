@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MixinBindingsTest {
     @Test
-    void clientAndServerHooksApplyToMinecraft1201() {
+    void clientAndServerHooksApplyToMinecraft1211() {
         assertTrue(LithothecaHandledScreenAccessor.class.isAssignableFrom(HandledScreen.class));
         assertTrue(LithothecaCreativeScreenAccess.class.isAssignableFrom(CreativeInventoryScreen.class));
         assertTrue(RackInventory.Holder.class.isAssignableFrom(ServerPlayerEntity.class));

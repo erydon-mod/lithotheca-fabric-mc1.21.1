@@ -19,7 +19,7 @@ class CatalogueProfileTest {
             [{"id":"builders:marble_slab","category":"Stonework","material":"Calcite",
               "finish":"Honed","searchTerms":["Dressed stone","Dressed stone"]}]
             """));
-        Identifier id = new Identifier("builders:marble_slab");
+        Identifier id = Identifier.of("builders:marble_slab");
         var facts = CatalogueClassifier.classify(id, "Slab", List.of("building tile"));
         List<String> tags = List.of("c:wood", "c:gothic");
         String name = "Marble Slab";
@@ -45,7 +45,7 @@ class CatalogueProfileTest {
 
     @Test
     void conquestCanUseAProfileWithoutLosingTheBuiltInFallback() throws IOException {
-        Identifier id = new Identifier("conquest:autumnal_oak_leaves");
+        Identifier id = Identifier.of("conquest:autumnal_oak_leaves");
         var profile = read(profile("conquest", """
             [{"id":"conquest:autumnal_oak_leaves","form":"Oak Foliage"}]
             """));
@@ -103,7 +103,7 @@ class CatalogueProfileTest {
     }
 
     private static BlockCatalogue.Seed seed(String path) {
-        return new BlockCatalogue.Seed(new Identifier("builders", path), CatalogueClassifier.UNKNOWN, path, List.of());
+        return new BlockCatalogue.Seed(Identifier.of("builders", path), CatalogueClassifier.UNKNOWN, path, List.of());
     }
 
     private static CatalogueProfile read(String json) throws IOException {

@@ -56,7 +56,7 @@ class FamilyDuplicatesTest {
     }
 
     private static CatalogueEntry entry(String idText, String shape, String style) {
-        Identifier id = new Identifier(idText);
+        Identifier id = Identifier.of(idText);
         return new CatalogueEntry(id, id.getNamespace(), "Portorium", "Aged", shape, style, idText, "",
                 RelatedBlocks.profile(id, "Portorium", "Aged", shape, id.getPath(), List.of()), id.getPath(), "");
     }

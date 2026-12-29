@@ -22,9 +22,9 @@ class FamilyFinishesTest {
 
     @Test
     void capturesOwningApiLevelsAcrossAllThreeSourcesAndPreservesTheSnapshot() throws ReflectiveOperationException {
-        Identifier honed = new Identifier("erydon", "glacium_block");
-        Identifier polished = new Identifier("themelios", "portorium_block");
-        Identifier ganosis = new Identifier("daedalon", "statue_spartan_promachos_striatus");
+        Identifier honed = Identifier.of("erydon", "glacium_block");
+        Identifier polished = Identifier.of("themelios", "portorium_block");
+        Identifier ganosis = Identifier.of("daedalon", "statue_spartan_promachos_striatus");
         Preferences.settings = new Settings(true, Map.of(honed.getPath(), Level.HONED,
             polished.getPath(), Level.POLISHED, ganosis.getPath(), Level.MIRROR));
         FamilyFinishes.Api api = new FamilyFinishes.Api(Preferences.class, Materials.class);
@@ -45,12 +45,12 @@ class FamilyFinishesTest {
 
     @Test
     void excludesAuthoredTexturesAndHonoursOwningApiExclusions() throws ReflectiveOperationException {
-        List<Identifier> ids = List.of(new Identifier("erydon", "glacium_aged_block"),
-            new Identifier("erydon", "glacium_trim_silver_slope_vertical"),
-            new Identifier("erydon", "glacium_herringbone_grout_block"),
-            new Identifier("themelios", "glacium_weave_bronze_block"),
-            new Identifier("demo", "glacium_block"), new Identifier("minecraft", "stone"),
-            new Identifier("erydon", "glacium_excluded_block"));
+        List<Identifier> ids = List.of(Identifier.of("erydon", "glacium_aged_block"),
+            Identifier.of("erydon", "glacium_trim_silver_slope_vertical"),
+            Identifier.of("erydon", "glacium_herringbone_grout_block"),
+            Identifier.of("themelios", "glacium_weave_bronze_block"),
+            Identifier.of("demo", "glacium_block"), Identifier.of("minecraft", "stone"),
+            Identifier.of("erydon", "glacium_excluded_block"));
         FamilyFinishes.Snapshot snapshot = new FamilyFinishes.Api(Preferences.class, Materials.class).capture(ids);
 
         assertTrue(snapshot.finishes().isEmpty());
@@ -61,7 +61,7 @@ class FamilyFinishesTest {
 
     @Test
     void entryKeepsItsTextureAndCarriesFinishThroughDuplicateMarking() {
-        Identifier id = new Identifier("erydon", "glacium_block");
+        Identifier id = Identifier.of("erydon", "glacium_block");
         var facts = CatalogueClassifier.classify(id, "Block", List.of());
         CatalogueEntry entry = CatalogueClassifier.entry(id, facts, List.of(), "Glacium Block (Ganosis)", "ganosis");
         CatalogueEntry marked = entry.withDuplicateGroup(id.toString());
@@ -70,7 +70,7 @@ class FamilyFinishesTest {
         assertEquals("ganosis", marked.surfaceFinish());
         assertEquals(entry.displayName(), marked.displayName());
         assertSame(entry.related(), marked.related());
-        Identifier agedId = new Identifier("erydon", "glacium_aged_block");
+        Identifier agedId = Identifier.of("erydon", "glacium_aged_block");
         var agedFacts = CatalogueClassifier.classify(agedId, "Block", List.of());
         assertEquals("", CatalogueClassifier.entry(agedId, agedFacts, List.of(), "Glacium Aged Block", "ganosis").surfaceFinish());
     }

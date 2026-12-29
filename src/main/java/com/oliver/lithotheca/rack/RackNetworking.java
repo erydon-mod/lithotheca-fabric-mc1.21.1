@@ -8,7 +8,7 @@ import java.util.function.BooleanSupplier;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.BlockItem;
@@ -17,7 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.OperatorOnlyBlockItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,6 +32,7 @@ public final class RackNetworking {
     }
 
     public static void initialize() {
+        RackPayload.register(RackProtocol.STATE, true);
         register(RackProtocol.REQUEST_STATE, (player, buffer) -> () -> true);
         register(RackProtocol.SELECT, (player, buffer) -> {
             int slot = buffer.readVarInt();
@@ -47,7 +48,7 @@ public final class RackNetworking {
             return () -> place(player, itemId, RackInventory.of(player).quickAddSlot(player.getInventory()), true);
         });
         register(RackProtocol.PICK, (player, buffer) -> {
-            ItemStack stack = buffer.readItemStack();
+            ItemStack stack = ItemStack.OPTIONAL_PACKET_CODEC.decode(buffer);
             return () -> pick(player, stack);
         });
         register(RackProtocol.CREATIVE_EDIT, (player, buffer) -> {
@@ -58,7 +59,7 @@ public final class RackNetworking {
             Map<Integer, ItemStack> changes = new LinkedHashMap<>();
             for (int index = 0; index < size; index++) {
                 int slot = buffer.readVarInt();
-                if (changes.putIfAbsent(slot, buffer.readItemStack()) != null) {
+                if (changes.putIfAbsent(slot, ItemStack.OPTIONAL_PACKET_CODEC.decode(buffer)) != null) {
                     return () -> false;
                 }
             }
@@ -66,7 +67,7 @@ public final class RackNetworking {
         });
         register(RackProtocol.CURSOR_ACTION, (player, buffer) -> {
             int action = buffer.readVarInt();
-            ItemStack expectedCursor = buffer.readItemStack();
+            ItemStack expectedCursor = ItemStack.OPTIONAL_PACKET_CODEC.decode(buffer);
             return switch (action) {
                 case RackProtocol.CURSOR_TAKE -> {
                     Identifier item = buffer.readIdentifier();
@@ -74,7 +75,7 @@ public final class RackNetworking {
                 }
                 case RackProtocol.CURSOR_EXCHANGE -> {
                     int slot = buffer.readVarInt();
-                    ItemStack expectedSlot = buffer.readItemStack();
+                    ItemStack expectedSlot = ItemStack.OPTIONAL_PACKET_CODEC.decode(buffer);
                     yield () -> exchangePickerSlot(player, slot, expectedCursor, expectedSlot);
                 }
                 case RackProtocol.CURSOR_DISCARD -> () -> discardPickerCursor(player, expectedCursor);
@@ -104,8 +105,11 @@ public final class RackNetworking {
     }
 
     private static void register(Identifier channel,
-                                 BiFunction<ServerPlayerEntity, PacketByteBuf, BooleanSupplier> decoder) {
-        ServerPlayNetworking.registerGlobalReceiver(channel, (server, player, handler, buffer, response) -> {
+                                 BiFunction<ServerPlayerEntity, RegistryByteBuf, BooleanSupplier> decoder) {
+        ServerPlayNetworking.registerGlobalReceiver(RackPayload.register(channel, false), (payload, context) -> {
+            var player = context.player();
+            if (player.isRemoved() || player.isDisconnected()) return;
+            var buffer = new RegistryByteBuf(Unpooled.wrappedBuffer(payload.bytes()), player.getRegistryManager());
             int requestId;
             try {
                 requestId = buffer.readVarInt();
@@ -117,20 +121,13 @@ public final class RackNetworking {
             }
 
             BooleanSupplier action = decode(player, buffer, decoder);
-            server.execute(() -> {
-                if (player.isRemoved() || player.isDisconnected() || player.networkHandler != handler) {
-                    return;
-                }
-                if (normalizeWhenIneligible(player)) {
-                    syncInventory(player);
-                }
-                sendState(player, requestId, action.getAsBoolean());
-            });
+            if (normalizeWhenIneligible(player)) syncInventory(player);
+            sendState(player, requestId, action.getAsBoolean());
         });
     }
 
-    private static BooleanSupplier decode(ServerPlayerEntity player, PacketByteBuf buffer,
-                                          BiFunction<ServerPlayerEntity, PacketByteBuf, BooleanSupplier> decoder) {
+    private static BooleanSupplier decode(ServerPlayerEntity player, RegistryByteBuf buffer,
+                                          BiFunction<ServerPlayerEntity, RegistryByteBuf, BooleanSupplier> decoder) {
         try {
             BooleanSupplier action = decoder.apply(player, buffer);
             return buffer.isReadable() ? () -> false : action;
@@ -178,13 +175,13 @@ public final class RackNetworking {
             return false;
         }
         // Match Creative's server-side refresh for a pick that carries block-entity coordinates.
-        NbtCompound blockData = BlockItem.getBlockEntityNbt(stack);
+        NbtCompound blockData = stack.getOrDefault(net.minecraft.component.DataComponentTypes.BLOCK_ENTITY_DATA, net.minecraft.component.type.NbtComponent.DEFAULT).copyNbt();
         if (blockData != null && blockData.contains("x") && blockData.contains("y") && blockData.contains("z")) {
             BlockPos position = BlockEntity.posFromNbt(blockData);
             if (player.getWorld().canSetBlock(position)) {
                 BlockEntity blockEntity = player.getWorld().getBlockEntity(position);
                 if (blockEntity != null) {
-                    blockEntity.setStackNbt(stack);
+                    blockEntity.setStackNbt(stack, player.getRegistryManager());
                 }
             }
         }
@@ -368,16 +365,20 @@ public final class RackNetworking {
             selected = 0;
         }
 
-        PacketByteBuf state = PacketByteBufs.create();
-        state.writeVarInt(requestId);
-        state.writeBoolean(enabled);
-        state.writeVarInt(rack.capacity());
-        state.writeVarInt(selected);
-        for (int slot = 0; slot < HOTBAR_SIZE + rack.capacity(); slot++) {
-            state.writeItemStack(enabled || slot < HOTBAR_SIZE ? rack.stack(inventory, slot) : ItemStack.EMPTY);
+        var state = new RegistryByteBuf(Unpooled.buffer(), player.getRegistryManager());
+        try {
+            state.writeVarInt(requestId);
+            state.writeBoolean(enabled);
+            state.writeVarInt(rack.capacity());
+            state.writeVarInt(selected);
+            for (int slot = 0; slot < HOTBAR_SIZE + rack.capacity(); slot++) {
+                ItemStack.OPTIONAL_PACKET_CODEC.encode(state, enabled || slot < HOTBAR_SIZE ? rack.stack(inventory, slot) : ItemStack.EMPTY);
+            }
+            state.writeBoolean(accepted);
+            ItemStack.OPTIONAL_PACKET_CODEC.encode(state, enabled ? rack.pickerCursor() : ItemStack.EMPTY);
+            ServerPlayNetworking.send(player, RackPayload.copy(RackProtocol.STATE, state));
+        } finally {
+            state.release();
         }
-        state.writeBoolean(accepted);
-        state.writeItemStack(enabled ? rack.pickerCursor() : ItemStack.EMPTY);
-        ServerPlayNetworking.send(player, RackProtocol.STATE, state);
     }
 }

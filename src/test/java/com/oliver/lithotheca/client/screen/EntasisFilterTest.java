@@ -67,7 +67,7 @@ class EntasisFilterTest {
     }
 
     private static CatalogueEntry column(String id, String stone, String finish) {
-        var key = new Identifier(id);
+        var key = Identifier.of(id);
         return new CatalogueEntry(key, key.getNamespace(), stone, finish, "Column", "Core", id,
                 "", null, key.getPath(), "", false);
     }

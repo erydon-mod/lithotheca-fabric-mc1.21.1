@@ -69,7 +69,7 @@ public final class BlockColours {
     static void initialize() {
         ClientTickEvents.END_CLIENT_TICK.register(BlockColours::tick);
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
-            @Override public Identifier getFabricId() { return new Identifier("lithotheca", "block_colours"); }
+            @Override public Identifier getFabricId() { return Identifier.of("lithotheca", "block_colours"); }
             @Override public List<Identifier> getFabricDependencies() { return List.of(ResourceReloadListenerKeys.MODELS); }
             @Override public void reload(ResourceManager manager) {
                 reset();
@@ -224,9 +224,8 @@ public final class BlockColours {
             texture = box.getColor() == null ? TexturedRenderLayers.SHULKER_TEXTURE_ID
                     : TexturedRenderLayers.COLORED_SHULKER_BOXES_TEXTURES.get(box.getColor().getId());
         } else if (state.getBlock() instanceof AbstractBannerBlock banner) {
-            texture = TexturedRenderLayers.getBannerPatternTextureId(BannerPatterns.BASE);
-            float[] dye = banner.getColor().getColorComponents();
-            tint = Math.round(255 * dye[0]) << 16 | Math.round(255 * dye[1]) << 8 | Math.round(255 * dye[2]);
+            texture = TexturedRenderLayers.BANNER_BASE;
+            tint = banner.getColor().getEntityColor() & 0xffffff;
         } else {
             return;
         }

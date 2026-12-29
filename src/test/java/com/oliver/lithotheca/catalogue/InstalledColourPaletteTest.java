@@ -57,14 +57,14 @@ class InstalledColourPaletteTest {
         Identifier model;
         try (var reader = Files.newBufferedReader(blockstate)) {
             var variants = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("variants");
-            model = new Identifier(variants.getAsJsonArray("").get(0).getAsJsonObject().get("model").getAsString());
+            model = Identifier.of(variants.getAsJsonArray("").get(0).getAsJsonObject().get("model").getAsString());
         }
         var samples = new ColourSamples();
         var placed = conquest.getPath("/assets", model.getNamespace(), "models", model.getPath() + ".json");
         try (var reader = Files.newBufferedReader(placed)) {
             // Both leaf templates use the full sprite UVs. These entries register ColorType.NONE.
             var textures = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("textures");
-            for (var slot : textures.entrySet()) readTexture(samples, new Identifier(slot.getValue().getAsString()));
+            for (var slot : textures.entrySet()) readTexture(samples, Identifier.of(slot.getValue().getAsString()));
         }
         return colours(samples.mask("conquest:" + path));
     }
@@ -109,13 +109,13 @@ class InstalledColourPaletteTest {
     void sameAnalysisWorksOnPaintedConstructionAndPlanks() throws IOException {
         var column = new ColourSamples();
         for (var texture : Set.of("blue_column", "blue_column_topbottom")) {
-            readTexture(column, new Identifier("conquest", "block/2_advanced_refined/1_stone/4_painted/" + texture));
+            readTexture(column, Identifier.of("conquest", "block/2_advanced_refined/1_stone/4_painted/" + texture));
         }
         var colours = colours(column.mask("conquest:blue_column"));
         assertTrue(colours.contains(BLUE), colours::toString);
         assertTrue(colours.contains(BEIGE) || colours.contains(BROWN), colours::toString);
         var oak = new ColourSamples();
-        readTexture(oak, new Identifier("minecraft:block/oak_planks"));
+        readTexture(oak, Identifier.of("minecraft:block/oak_planks"));
         assertTrue(colours(oak.mask("minecraft:oak_planks")).contains(BROWN));
     }
 
@@ -133,7 +133,7 @@ class InstalledColourPaletteTest {
         var samples = new ColourSamples();
         try (var reader = Files.newBufferedReader(model)) {
             var texture = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("textures").get("layer0");
-            readTexture(samples, new Identifier(texture.getAsString()), tint);
+            readTexture(samples, Identifier.of(texture.getAsString()), tint);
         }
         return colours(samples.mask("conquest:" + path));
     }

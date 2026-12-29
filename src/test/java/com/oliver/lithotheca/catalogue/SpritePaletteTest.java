@@ -45,8 +45,8 @@ class SpritePaletteTest {
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) sheet.setColor(x, y, x < 8 ? 0xffffffff : 0xffff0000);
         }
-        try (var contents = new SpriteContents(new Identifier("test", "atlas_tile"), new SpriteDimensions(16, 16),
-                sheet, AnimationResourceMetadata.EMPTY)) {
+        try (var contents = new SpriteContents(Identifier.of("test", "atlas_tile"), new SpriteDimensions(16, 16),
+                sheet, net.minecraft.resource.metadata.ResourceMetadata.NONE)) {
             Sprite sprite = new TestSprite(contents);
             var sides = new EnumMap<Direction, List<BakedQuad>>(Direction.class);
             for (Direction side : Direction.values()) sides.put(side, List.of());
@@ -88,8 +88,8 @@ class SpritePaletteTest {
     private static SpriteContents solidSprite(int colour) {
         var image = new NativeImage(1, 1, false);
         image.setColor(0, 0, colour);
-        return new SpriteContents(new Identifier("test", "cloth"), new SpriteDimensions(1, 1), image,
-                AnimationResourceMetadata.EMPTY);
+        return new SpriteContents(Identifier.of("test", "cloth"), new SpriteDimensions(1, 1), image,
+                net.minecraft.resource.metadata.ResourceMetadata.NONE);
     }
 
     private static BakedQuad quad(Sprite sprite, int minU, int maxU, int tint) {
@@ -103,7 +103,7 @@ class SpritePaletteTest {
 
     private static final class TestSprite extends Sprite {
         TestSprite(SpriteContents contents) {
-            super(new Identifier("test", "atlas"), contents, 128, 128, 16, 32);
+            super(Identifier.of("test", "atlas"), contents, 128, 128, 16, 32);
         }
     }
 }

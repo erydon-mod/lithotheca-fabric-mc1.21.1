@@ -44,7 +44,7 @@ class HotbarMatchTest {
     }
 
     private static CatalogueEntry entry(String identifier) {
-        var id = new Identifier(identifier);
+        var id = Identifier.of(identifier);
         var facts = CatalogueClassifier.classify(id, CatalogueClassifier.UNKNOWN, List.of());
         return CatalogueClassifier.entry(id, facts, List.of(), id.getPath().replace('_', ' '));
     }

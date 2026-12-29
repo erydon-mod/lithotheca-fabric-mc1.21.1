@@ -29,9 +29,9 @@ class PickerCursorQueueTest {
         PickerCursorQueue queue = new PickerCursorQueue();
         Map<Integer, ItemStack> authoritative = new HashMap<>();
         ItemStack displaced = new ItemStack(Items.GLASS, 13);
-        displaced.getOrCreateNbt().putString("TestMarker", "displaced");
+        displaced.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("displaced"));
         authoritative.put(0, displaced);
-        queue.offer(new PickerCursorQueue.Action(RackProtocol.CURSOR_TAKE, new Identifier("minecraft", "stone"), -1));
+        queue.offer(new PickerCursorQueue.Action(RackProtocol.CURSOR_TAKE, Identifier.of("minecraft", "stone"), -1));
         queue.offer(new PickerCursorQueue.Action(RackProtocol.CURSOR_EXCHANGE, null, 0));
         queue.offer(new PickerCursorQueue.Action(RackProtocol.CURSOR_EXCHANGE, null, 9));
         rebase(queue, ItemStack.EMPTY, authoritative);
@@ -43,7 +43,7 @@ class PickerCursorQueueTest {
         queue.acknowledge(true);
         rebase(queue, new ItemStack(Items.STONE), authoritative);
         assertTrue(queue.cursor().isEmpty());
-        assertEquals("displaced", queue.slot(9).getNbt().getString("TestMarker"));
+        assertEquals("displaced", queue.slot(9).get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME).getString());
 
         queue.acknowledge(false);
         rebase(queue, new ItemStack(Items.STONE), authoritative);

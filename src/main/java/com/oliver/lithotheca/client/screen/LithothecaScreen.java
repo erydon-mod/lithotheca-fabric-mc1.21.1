@@ -208,7 +208,7 @@ public final class LithothecaScreen extends Screen {
         search.setEditableColor(LithothecaTheme.CONTROL_TEXT);
         search.setPlaceholder(tr("search"));
         search.setTooltip(Tooltip.of(tr("hint.search")));
-        search.setTooltipDelay(500);
+        search.setTooltipDelay(java.time.Duration.ofMillis(500));
         search.setMaxLength(120);
         search.setText(query);
         search.setChangedListener(value -> {
@@ -222,7 +222,7 @@ public final class LithothecaScreen extends Screen {
         facetSearch.setEditableColor(LithothecaTheme.CONTROL_TEXT);
         facetSearch.setPlaceholder(tr("find_filter"));
         facetSearch.setTooltip(Tooltip.of(tr("hint.find_filter")));
-        facetSearch.setTooltipDelay(500);
+        facetSearch.setTooltipDelay(java.time.Duration.ofMillis(500));
         facetSearch.setMaxLength(80);
         facetSearch.setVisible(false);
         facetSearch.setChangedListener(this::filterMenuValues);
@@ -256,7 +256,7 @@ public final class LithothecaScreen extends Screen {
         ButtonWidget clear = new ButtonWidget(x, filterY, CLEAR_FILTER_WIDTH, BUTTON_HEIGHT, label,
                 button -> clearFilter(facet), text -> text.get()) {
             @Override
-            protected void renderButton(DrawContext draw, int mouseX, int mouseY, float delta) {
+            protected void renderWidget(DrawContext draw, int mouseX, int mouseY, float delta) {
                 theme.control(draw, getX(), getY(), width, height, hovered || isFocused(), false, active);
                 int color = active ? LithothecaTheme.CONTROL_TEXT : 0xffa99c85;
                 int left = getX() + (width - 5) / 2;
@@ -623,7 +623,7 @@ public final class LithothecaScreen extends Screen {
         boolean matchingMaterials = MATCHING_MATERIALS.equals(filters.get(Facet.MATERIAL)) && textureMatch != null;
         CatalogueEntry reference = matchingMaterials ? textureMatch.reference() : matchReference();
         if (reference != null && hiddenDuplicate(reference)) {
-            CatalogueEntry representative = BlockCatalogue.find(new Identifier(reference.duplicateGroup()));
+            CatalogueEntry representative = BlockCatalogue.find(Identifier.of(reference.duplicateGroup()));
             if (representative != null) reference = representative;
         }
         Map<Identifier, Integer> inferredRanks = inferredScore == null ? Map.of() : new LinkedHashMap<>();
@@ -954,8 +954,6 @@ public final class LithothecaScreen extends Screen {
 
     @Override
     public void tick() {
-        search.tick();
-        if (openFacet != null) facetSearch.tick();
         if (ClientRack.capacity() != extraSlots) {
             layoutRack();
             if (mode == Mode.HOTBAR && rememberEquippedBlock()) resetMatchFilters();
@@ -1513,7 +1511,7 @@ public final class LithothecaScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double amount) {
+    public boolean mouseScrolled(double x, double y, double horizontal, double amount) {
         int step = (int) Math.signum(amount);
         if (openFacet != null) {
             scrollMenu(menuFirst - step);
@@ -1523,7 +1521,7 @@ public final class LithothecaScreen extends Screen {
             resultRow = MathHelper.clamp(resultRow - step, 0, maxResultRow());
             return true;
         }
-        return super.mouseScrolled(x, y, amount);
+        return super.mouseScrolled(x, y, horizontal, amount);
     }
 
     @Override

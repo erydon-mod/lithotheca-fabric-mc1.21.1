@@ -1,3 +1,8 @@
+# Lithotheca 1.0.2
+
+- Ported the Creative picker, toolbar and extended hotbar to Fabric for Minecraft 1.21.1 and Java 21.
+- Rack synchronisation uses typed Fabric payloads and the registry-aware item stack codec. Install matching versions on the client and server for extra slots.
+
 # Lithotheca 1.0.1
 
 - Mod Menu now shows the full Lithotheca name on the plaque.

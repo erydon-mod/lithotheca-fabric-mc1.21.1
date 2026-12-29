@@ -64,7 +64,7 @@ class ColourFilterTest {
     }
 
     private static CatalogueEntry entry(String source, String path, String group) {
-        return new CatalogueEntry(new Identifier(source, path), source, group, "Unclassified", "Plant",
+        return new CatalogueEntry(Identifier.of(source, path), source, group, "Unclassified", "Plant",
                 CatalogueEntry.CONQUEST_PLANTS_CATEGORY, path, "", null, path, "", false);
     }
 }

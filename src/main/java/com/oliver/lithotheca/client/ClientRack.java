@@ -6,7 +6,8 @@ import com.oliver.lithotheca.client.screen.LithothecaScreen;
 import com.oliver.lithotheca.rack.RackProtocol;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import io.netty.buffer.Unpooled;
+import com.oliver.lithotheca.rack.RackPayload;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -16,7 +17,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Item;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -69,7 +70,9 @@ public final class ClientRack {
     }
 
     public static void initialize() {
-        ClientPlayNetworking.registerGlobalReceiver(RackProtocol.STATE, (client, handler, buffer, sender) -> {
+        ClientPlayNetworking.registerGlobalReceiver(new net.minecraft.network.packet.CustomPayload.Id<RackPayload>(RackProtocol.STATE), (payload, context) -> {
+            var client = context.client();
+            var buffer = new RegistryByteBuf(Unpooled.wrappedBuffer(payload.bytes()), context.player().getRegistryManager());
             int request = buffer.readVarInt();
             boolean enabled = buffer.readBoolean();
             int capacity = buffer.readVarInt();
@@ -80,16 +83,12 @@ public final class ClientRack {
             }
             List<ItemStack> stacks = new ArrayList<>(NATIVE_SLOTS + capacity);
             for (int index = 0; index < NATIVE_SLOTS + capacity; index++) {
-                stacks.add(buffer.readItemStack());
+                stacks.add(ItemStack.OPTIONAL_PACKET_CODEC.decode(buffer));
             }
             boolean accepted = buffer.readBoolean();
-            ItemStack cursor = buffer.isReadable() ? buffer.readItemStack() : ItemStack.EMPTY;
+            ItemStack cursor = buffer.isReadable() ? ItemStack.OPTIONAL_PACKET_CODEC.decode(buffer) : ItemStack.EMPTY;
             State incoming = new State(enabled, capacity, selected, List.copyOf(stacks), cursor);
-            client.execute(() -> {
-                if (client.getNetworkHandler() == handler) {
-                    receive(client, request, accepted, incoming);
-                }
-            });
+            receive(client, request, accepted, incoming);
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             reset();
@@ -204,7 +203,7 @@ public final class ClientRack {
             queuedPick = stack.copy();
             return true;
         }
-        int request = send(RackProtocol.PICK, buffer -> buffer.writeItemStack(stack));
+        int request = send(RackProtocol.PICK, buffer -> ItemStack.OPTIONAL_PACKET_CODEC.encode(buffer, stack));
         if (request < 0) {
             return false;
         }
@@ -248,7 +247,7 @@ public final class ClientRack {
             buffer.writeVarInt(changes.size());
             changes.forEach((slot, stack) -> {
                 buffer.writeVarInt(slot);
-                buffer.writeItemStack(stack);
+                ItemStack.OPTIONAL_PACKET_CODEC.encode(buffer, stack);
             });
         });
         if (request < 0) {
@@ -626,7 +625,7 @@ public final class ClientRack {
         capacityOffered = pendingMutation >= 0;
     }
 
-    private static void mutate(Identifier channel, Consumer<PacketByteBuf> write) {
+    private static void mutate(Identifier channel, Consumer<RegistryByteBuf> write) {
         if (available() && pendingMutation < 0 && pendingSelection < 0 && PICKER_ACTIONS.isEmpty()) {
             pendingMutation = send(channel, write);
         }
@@ -641,20 +640,23 @@ public final class ClientRack {
         }
     }
 
-    private static int send(Identifier channel, Consumer<PacketByteBuf> write) {
+    private static int send(Identifier channel, Consumer<RegistryByteBuf> write) {
         if (!ClientPlayNetworking.canSend(channel)) {
             return -1;
         }
+        var player = MinecraftClient.getInstance().player;
+        if (player == null) return -1;
         int request = sequence++;
-        PacketByteBuf buffer = PacketByteBufs.create();
-        buffer.writeVarInt(request);
-        write.accept(buffer);
-        if (buffer.readableBytes() > MAX_CUSTOM_PAYLOAD) {
+        var buffer = new RegistryByteBuf(Unpooled.buffer(), player.getRegistryManager());
+        try {
+            buffer.writeVarInt(request);
+            write.accept(buffer);
+            if (buffer.readableBytes() > MAX_CUSTOM_PAYLOAD) return -1;
+            ClientPlayNetworking.send(RackPayload.copy(channel, buffer));
+            return request;
+        } finally {
             buffer.release();
-            return -1;
         }
-        ClientPlayNetworking.send(channel, buffer);
-        return request;
     }
 
     private static void enqueuePickerAction(PickerCursorQueue.Action action) {
@@ -684,12 +686,12 @@ public final class ClientRack {
         ItemStack expectedSlot = action.type() == RackProtocol.CURSOR_EXCHANGE ? pickerBaseStack(action.slot()).copy() : ItemStack.EMPTY;
         int request = send(RackProtocol.CURSOR_ACTION, buffer -> {
             buffer.writeVarInt(action.type());
-            buffer.writeItemStack(expectedCursor);
+            ItemStack.OPTIONAL_PACKET_CODEC.encode(buffer, expectedCursor);
             switch (action.type()) {
                 case RackProtocol.CURSOR_TAKE -> buffer.writeIdentifier(action.item());
                 case RackProtocol.CURSOR_EXCHANGE -> {
                     buffer.writeVarInt(action.slot());
-                    buffer.writeItemStack(expectedSlot);
+                    ItemStack.OPTIONAL_PACKET_CODEC.encode(buffer, expectedSlot);
                 }
                 case RackProtocol.CURSOR_DISCARD -> { }
                 default -> throw new IllegalStateException("Unknown picker action " + action.type());

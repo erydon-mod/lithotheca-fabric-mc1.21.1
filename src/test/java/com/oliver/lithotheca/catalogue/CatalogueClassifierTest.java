@@ -32,7 +32,7 @@ class CatalogueClassifierTest {
         assertEquals("Gothic Ornate", classify("erydon:portorium_aged_surround_gothic_ornate").style());
         assertEquals("Byzantine", classify("erydon:portorium_aged_cornice_byzantine").style());
 
-        Identifier id = new Identifier("erydon:portorium_guilloche_bronze_block");
+        Identifier id = Identifier.of("erydon:portorium_guilloche_bronze_block");
         CatalogueClassifier.Facts inlay = classify(id.toString());
         assertEquals("Guilloche Bronze", inlay.texture());
         assertEquals("Core", inlay.style());
@@ -72,7 +72,7 @@ class CatalogueClassifierTest {
     @Test
     void everySurfaceCoverHasItsOwnMaterialAndBothPlacedFinishes() {
         for (String material : List.of("White", "Black", "Bronze", "Silver")) {
-            var id = new Identifier("erydon", "cover_" + material.toLowerCase(java.util.Locale.ROOT));
+            var id = Identifier.of("erydon", "cover_" + material.toLowerCase(java.util.Locale.ROOT));
             var cover = CatalogueClassifier.classify(id, "Block", List.of());
             assertEquals("Cover", cover.shape());
             assertEquals(material, cover.material());
@@ -120,7 +120,7 @@ class CatalogueClassifierTest {
     @Test
     void entasisSearchAddsCommonFormsToFreshAndAgedCachedFacts() {
         for (String path : List.of("glacium_entasis_column", "aganite_aged_entasis_column")) {
-            var id = new Identifier("daedalon", path);
+            var id = Identifier.of("daedalon", path);
             var facts = CatalogueClassifier.classify(id, CatalogueClassifier.UNKNOWN, List.of("reeded", "column shaft"));
             var column = CatalogueClassifier.entry(id, facts, List.of(), path);
             for (String term : List.of("reeded", "column", "columns", "shaft", "shafts", "pillar", "pillars", "taper", "tapered")) {
@@ -129,11 +129,11 @@ class CatalogueClassifierTest {
             assertEquals("Column", column.shape());
             assertEquals(path.contains("_aged_") ? "Aged" : "Standard", column.texture());
         }
-        var urn = new Identifier("daedalon", "glacium_greek_urn");
+        var urn = Identifier.of("daedalon", "glacium_greek_urn");
         assertFalse(CatalogueClassifier.entry(urn, classify(urn.toString()), List.of(), "Urn").searchText().contains("taper"));
     }
 
     private static CatalogueClassifier.Facts classify(String id) {
-        return CatalogueClassifier.classify(new Identifier(id), CatalogueClassifier.UNKNOWN, List.of());
+        return CatalogueClassifier.classify(Identifier.of(id), CatalogueClassifier.UNKNOWN, List.of());
     }
 }

@@ -1,10 +1,10 @@
 # ERYDON Lithotheca
 
-Lithotheca is a Creative block picker and extended hotbar for Minecraft 1.20.1 on Fabric. It works as a companion mod. ERYDON, Themelios, Daedalon, and other installed block mods appear in the catalogue.
+Lithotheca is a Creative block picker and extended hotbar for Minecraft 1.21.1 on Fabric. It works as a companion mod. ERYDON, Themelios, Daedalon, and other installed block mods appear in the catalogue.
 
 ## Install
 
-Use Java 17 or newer, Fabric Loader 0.16.10 or newer and Fabric API 0.92.11+1.20.1 or a later build for Minecraft 1.20.1. Put Lithotheca and Fabric API in the instance's `mods` folder. For multiplayer extra slots, install both on the server too. Use the same Lithotheca version on both sides.
+Use Java 21 or newer, Fabric Loader 0.19.3 or newer and Fabric API 0.116.12+1.21.1 or a later build for Minecraft 1.21.1. Put Lithotheca and Fabric API in the instance's `mods` folder. For multiplayer extra slots, install both on the server too. Use the same Lithotheca version on both sides.
 
 Mod Menu is optional. It lets you choose between zero and eighteen extra slots. Axiom and the other ERYDON Collection mods are optional.
 
@@ -38,7 +38,7 @@ Mod Menu shows the full Lithotheca name on a static plaque. The picker and Creat
 
 ## Development
 
-Use Java 17 and the included Gradle wrapper. Compile and run the inventory, cache, and mixin tests with:
+Use Java 21 and the included Gradle wrapper. Compile and run the inventory, cache, and mixin tests with:
 
 ```powershell
 .\gradlew.bat compileJava processResources test
@@ -46,7 +46,7 @@ Use Java 17 and the included Gradle wrapper. Compile and run the inventory, cach
 
 If the working folder is synced by OneDrive, use `-PlithothecaBuildDir=<local output path>` to keep generated files in a separate local directory. The project is ready to import into IntelliJ as a Gradle project.
 
-Set `LITHOTHECA_TEST_MODS` to a directory containing one Fabric 1.20.1 JAR each for ERYDON, Daedalon and Themelios to replay the catalogue checks. Add Botanikos to check lawn and topiary colours and Conquest Reforged 1.7.0 for the Conquest colour tests. These tests read the files without starting a game. To exercise the Axiom hotbar hooks, set `LITHOTHECA_TEST_AXIOM` to a test classpath containing Axiom, its client API, Lattice and Mixin Constraints, already remapped by Loom for Yarn 1.20.1 build 10. Separate the file paths with a semicolon on Windows or a colon on Linux and macOS. These files are used only by the test runtime.
+Set `LITHOTHECA_TEST_MODS` to a directory containing one Fabric 1.21.1 JAR each for ERYDON, Daedalon and Themelios to replay the catalogue checks. Add Botanikos to check lawn and topiary colours and Conquest Reforged for the Conquest colour tests. These tests read the files without starting a game. To exercise the Axiom hotbar hooks, set `LITHOTHECA_TEST_AXIOM` to a test classpath containing Axiom, its client API, Lattice and Mixin Constraints, already remapped by Loom for Yarn 1.21.1 build 3. Separate the file paths with a semicolon on Windows or a colon on Linux and macOS. These files are used only by the test runtime.
 
 ## In-game checks for the draft
 

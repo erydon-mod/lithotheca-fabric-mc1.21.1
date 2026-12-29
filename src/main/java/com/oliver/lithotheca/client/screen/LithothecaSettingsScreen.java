@@ -46,7 +46,7 @@ final class LithothecaSettingsScreen extends Screen {
             }
 
             @Override
-            public void renderButton(DrawContext draw, int mouseX, int mouseY, float delta) {
+            public void renderWidget(DrawContext draw, int mouseX, int mouseY, float delta) {
                 theme.slider(draw, textRenderer, getMessage(), getX(), getY(), width, height, value,
                         isMouseOver(mouseX, mouseY) || isFocused());
             }

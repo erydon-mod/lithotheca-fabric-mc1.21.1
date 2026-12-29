@@ -21,7 +21,7 @@ final class FamilyDuplicates {
         };
         if (counterpartNamespace.isEmpty()) return entry;
 
-        Identifier counterpartId = new Identifier(counterpartNamespace, entry.id().getPath());
+        Identifier counterpartId = Identifier.of(counterpartNamespace, entry.id().getPath());
         CatalogueEntry counterpart = entries.get(counterpartId);
         if (counterpart == null
                 || !sameKnownFacet(entry.material(), counterpart.material())

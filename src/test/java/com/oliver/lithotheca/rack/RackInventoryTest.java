@@ -19,10 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RackInventoryTest {
+    private static net.minecraft.registry.RegistryWrapper.WrapperLookup registries;
+
     @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.createGameVersion();
         Bootstrap.initialize();
+        registries = net.minecraft.registry.BuiltinRegistries.createWrapperLookup();
     }
 
     @Test
@@ -55,20 +58,20 @@ class RackInventoryTest {
         RackInventory rack = new RackInventory();
         before.setStack(BRIDGE_SLOT, new ItemStack(Items.STONE, 24));
         ItemStack extra = new ItemStack(Items.OAK_PLANKS, 17);
-        extra.getOrCreateNbt().putString("TestMarker", "persisted");
+        extra.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("persisted"));
         rack.place(before, HOTBAR_SIZE, extra);
         rack.select(before, HOTBAR_SIZE);
 
         PlayerInventory after = new PlayerInventory(null);
-        after.readNbt(before.writeNbt(new NbtList()));
+        after.setStack(BRIDGE_SLOT, ItemStack.fromNbtOrEmpty(registries, (net.minecraft.nbt.NbtCompound) before.getStack(BRIDGE_SLOT).encode(registries)));
         RackInventory loaded = new RackInventory();
-        loaded.readNbt(rack.writeNbt());
+        loaded.readNbt(rack.writeNbt(registries), registries);
 
         assertTrue(loaded.normalize(after));
         assertFalse(loaded.normalize(after));
         assertStack(after.getStack(BRIDGE_SLOT), Items.STONE, 24);
         assertStack(loaded.stack(after, HOTBAR_SIZE), Items.OAK_PLANKS, 17);
-        assertEquals("persisted", loaded.stack(after, HOTBAR_SIZE).getNbt().getString("TestMarker"));
+        assertEquals("persisted", loaded.stack(after, HOTBAR_SIZE).get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME).getString());
     }
 
     @Test
@@ -171,7 +174,7 @@ class RackInventoryTest {
         RackInventory rack = new RackInventory();
         inventory.setStack(0, new ItemStack(Items.CHEST));
         ItemStack chest = new ItemStack(Items.CHEST);
-        chest.getOrCreateNbt().putString("TestMarker", "custom");
+        chest.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("custom"));
         inventory.setStack(HOTBAR_SIZE, chest.copyWithCount(3));
 
         assertEquals(HOTBAR_SIZE, rack.pick(inventory, chest));
@@ -179,7 +182,7 @@ class RackInventoryTest {
         assertEquals(1, rack.selected(inventory));
         assertTrue(inventory.getStack(HOTBAR_SIZE).isEmpty());
         assertStack(rack.stack(inventory, 1), Items.CHEST, 3);
-        assertEquals("custom", rack.stack(inventory, 1).getNbt().getString("TestMarker"));
+        assertEquals("custom", rack.stack(inventory, 1).get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME).getString());
     }
 
     @Test
@@ -189,7 +192,7 @@ class RackInventoryTest {
         fillRack(inventory, rack);
         ItemStack enchanted = enchantedPickaxe();
         ItemStack displaced = new ItemStack(Items.GRANITE, 12);
-        displaced.getOrCreateNbt().putString("TestMarker", "displaced");
+        displaced.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("displaced"));
         rack.place(inventory, HOTBAR_SIZE, enchanted);
         rack.place(inventory, HOTBAR_SIZE + 1, displaced);
         inventory.setStack(HOTBAR_SIZE, new ItemStack(Items.CHEST));
@@ -212,7 +215,7 @@ class RackInventoryTest {
         fillRack(inventory, rack);
         ItemStack displaced = inventory.getStack(0);
         ItemStack chest = new ItemStack(Items.CHEST, 5);
-        chest.getOrCreateNbt().putString("TestMarker", "source");
+        chest.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("source"));
         int source = HOTBAR_SIZE + 2;
         inventory.setStack(HOTBAR_SIZE + 1, new ItemStack(Items.CHEST));
         inventory.setStack(source, chest);
@@ -260,7 +263,7 @@ class RackInventoryTest {
         inventory.selectedSlot = 5;
         RackInventory rack = new RackInventory();
         ItemStack stone = new ItemStack(Items.STONE, 23);
-        stone.getOrCreateNbt().putString("TestMarker", "native");
+        stone.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("native"));
         ItemStack glass = new ItemStack(Items.GLASS, 7);
         inventory.setStack(2, stone);
         rack.place(inventory, HOTBAR_SIZE, glass);
@@ -284,7 +287,7 @@ class RackInventoryTest {
         assertSame(glass, inventory.getStack(2));
         assertEquals(2, rack.selected(inventory));
         assertEquals(2, inventory.selectedSlot);
-        assertEquals("native", rack.stack(inventory, HOTBAR_SIZE).getNbt().getString("TestMarker"));
+        assertEquals("native", rack.stack(inventory, HOTBAR_SIZE).get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME).getString());
     }
 
     @Test
@@ -292,22 +295,22 @@ class RackInventoryTest {
         PlayerInventory inventory = new PlayerInventory(null);
         RackInventory rack = new RackInventory();
         ItemStack tool = enchantedPickaxe();
-        tool.getOrCreateNbt().putString("TestMarker", "held");
+        tool.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("held"));
         inventory.setStack(0, tool);
         assertTrue(rack.exchangePickerSlot(inventory, 0, ItemStack.EMPTY, tool.copy()));
 
         RackInventory loaded = new RackInventory();
-        loaded.readNbt(rack.writeNbt());
+        loaded.readNbt(rack.writeNbt(registries), registries);
         assertTrue(ItemStack.areEqual(tool, loaded.pickerCursor()));
         RackInventory respawn = new RackInventory();
         respawn.copyFrom(loaded);
-        loaded.pickerCursor().getOrCreateNbt().putString("TestMarker", "changed");
-        assertEquals("held", respawn.pickerCursor().getNbt().getString("TestMarker"));
+        loaded.pickerCursor().set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, net.minecraft.text.Text.literal("changed"));
+        assertEquals("held", respawn.pickerCursor().get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME).getString());
         assertFalse(respawn.discardPickerCursor(loaded.pickerCursor()));
         assertTrue(respawn.discardPickerCursor(tool.copy()));
         assertTrue(respawn.pickerCursor().isEmpty());
 
-        loaded.readNbt(new net.minecraft.nbt.NbtCompound());
+        loaded.readNbt(new net.minecraft.nbt.NbtCompound(), registries);
         assertTrue(loaded.pickerCursor().isEmpty());
     }
 
@@ -370,7 +373,7 @@ class RackInventoryTest {
 
     private static ItemStack enchantedPickaxe() {
         ItemStack stack = new ItemStack(Items.DIAMOND_PICKAXE);
-        stack.addEnchantment(Enchantments.UNBREAKING, 1);
+        stack.addEnchantment(registries.getWrapperOrThrow(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), 1);
         return stack;
     }
 

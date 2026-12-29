@@ -197,7 +197,7 @@ public final class BlockCatalogue {
     private static final class NameReloadListener implements SimpleSynchronousResourceReloadListener {
         @Override
         public Identifier getFabricId() {
-            return new Identifier("lithotheca", "catalogue_names");
+            return Identifier.of("lithotheca", "catalogue_names");
         }
 
         @Override
