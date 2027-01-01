@@ -14,7 +14,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.item.OperatorOnlyBlockItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.RegistryByteBuf;
@@ -250,9 +249,8 @@ public final class RackNetworking {
 
     private static boolean canGrant(ServerPlayerEntity player, ItemStack stack) {
         Item item = stack.getItem();
-        // These three ordinary BlockItems are also restricted to vanilla's Operator Utilities tab.
         boolean operatorOnly = item instanceof OperatorOnlyBlockItem
-                || item == Items.BARRIER || item == Items.LIGHT || item == Items.STRUCTURE_VOID;
+                || CatalogueItems.isOperatorUtility(Registries.ITEM.getId(item));
         return !operatorOnly || player.isCreativeLevelTwoOp();
     }
 

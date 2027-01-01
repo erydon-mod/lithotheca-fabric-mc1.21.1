@@ -8,6 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
@@ -29,6 +30,7 @@ public final class LithothecaClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientRack.initialize();
         BlockCatalogue.initialize();
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> LithothecaScreen.forgetView());
         KeyBinding open = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.lithotheca.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.lithotheca"
         ));
