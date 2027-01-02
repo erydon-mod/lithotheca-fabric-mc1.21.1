@@ -388,12 +388,18 @@ final class LithothecaProfilesScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext draw, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext draw, int mouseX, int mouseY, float delta) {
+        // Screen.render blurs the background before it draws the widgets.
+        super.renderBackground(draw, mouseX, mouseY, delta);
         theme.backdrop(draw, width, height);
         theme.panel(draw, panelLeft, panelTop, panelWidth, PANEL_HEIGHT);
         theme.heading(draw, textRenderer, title, panelLeft + 14, panelTop + 8, panelWidth - 28, 26);
         draw.drawTextWrapped(textRenderer, notice, panelLeft + 14,
                 panelTop + (source == null ? 43 : 158), panelWidth - 28, LithothecaTheme.INK);
+    }
+
+    @Override
+    public void render(DrawContext draw, int mouseX, int mouseY, float delta) {
         boolean overMenu = sourcesOpen() && insideSourceMenu(mouseX, mouseY);
         super.render(draw, overMenu ? -1 : mouseX, overMenu ? -1 : mouseY, delta);
         if (sourcesOpen()) renderSources(draw, mouseX, mouseY);

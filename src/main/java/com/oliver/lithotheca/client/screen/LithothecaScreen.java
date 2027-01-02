@@ -1122,7 +1122,9 @@ public final class LithothecaScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext draw, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext draw, int mouseX, int mouseY, float delta) {
+        // Screen.render blurs the background before it draws the widgets.
+        super.renderBackground(draw, mouseX, mouseY, delta);
         theme.backdrop(draw, width, height);
         theme.panel(draw, panelLeft, panelTop, panelWidth, panelHeight);
         theme.heading(draw, textRenderer, title, header.logoLeft(), panelTop + 6, header.logoWidth(), 24);
@@ -1143,6 +1145,10 @@ public final class LithothecaScreen extends Screen {
         renderPreview(draw);
         renderRack(draw, mouseX, mouseY);
         renderFooter(draw);
+    }
+
+    @Override
+    public void render(DrawContext draw, int mouseX, int mouseY, float delta) {
         super.render(draw, mouseX, mouseY, delta);
         if (openFacet != null) {
             renderFacet(draw, mouseX, mouseY);

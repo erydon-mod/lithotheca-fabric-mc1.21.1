@@ -1,3 +1,11 @@
+# Lithotheca 1.1.1
+
+### Fixed
+
+**Clear menus on Minecraft 1.21.1**
+
+The block grid, previews, hotbar and menu text now stay sharp on Fabric and NeoForge for Minecraft 1.21.1. You can leave Menu Background Blur on and still read the picker, profiles and settings.
+
 # Lithotheca 1.1.0
 
 ### Returning to your last search

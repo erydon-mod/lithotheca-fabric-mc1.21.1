@@ -67,7 +67,9 @@ final class LithothecaSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext draw, int mouseX, int mouseY, float delta) {
+    public void renderBackground(DrawContext draw, int mouseX, int mouseY, float delta) {
+        // Screen.render blurs the background before it draws the widgets.
+        super.renderBackground(draw, mouseX, mouseY, delta);
         theme.backdrop(draw, width, height);
         theme.panel(draw, panelLeft, panelTop, panelWidth, PANEL_HEIGHT);
         theme.heading(draw, textRenderer, Text.translatable("screen.lithotheca.title"), panelLeft + 15, panelTop + 10, panelWidth - 30, 30);
@@ -76,7 +78,6 @@ final class LithothecaSettingsScreen extends Screen {
                 panelTop + 44, LithothecaTheme.INK, false);
         draw.drawTextWrapped(textRenderer, Text.translatable("screen.lithotheca.extra_slots_hint"),
                 panelLeft + 17, panelTop + 88, panelWidth - 34, LithothecaTheme.MUTED);
-        super.render(draw, mouseX, mouseY, delta);
     }
 
     @Override
